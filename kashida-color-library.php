@@ -2,7 +2,7 @@
 /*
  * Plugin Name: Kashida Color Library
  * Description: A lightweight WordPress plugin to organize, display, and manage color collections.
- * Version: 2.6.11
+ * Version: 2.6.14
  * Author: Kashida Media Services
  * Author URI: https://kashida.ly/
  * License: GPL-2.0-or-later
@@ -11,6 +11,16 @@
  * Requires PHP: 8.0
  */
 if (!defined('ABSPATH')) exit;
+
+/** Load the plugin's bundled translations. */
+function kashida_colors_showcase_load_textdomain() {
+    load_plugin_textdomain(
+        'kashida-color-library',
+        false,
+        dirname(plugin_basename(__FILE__)) . '/languages'
+    );
+}
+add_action('init', 'kashida_colors_showcase_load_textdomain', 0);
 
 /**
  * Register handles for context-specific inline admin assets.
@@ -21,7 +31,7 @@ function kashida_colors_showcase_register_admin_inline_assets() {
 }
 add_action('admin_enqueue_scripts', 'kashida_colors_showcase_register_admin_inline_assets', 1);
 
-define('KASHIDA_COLORS_SHOWCASE_VERSION','2.6.11');
+define('KASHIDA_COLORS_SHOWCASE_VERSION','2.6.14');
 define('KASHIDA_COLORS_SHOWCASE_DIR',plugin_dir_path(__FILE__));
 define('KASHIDA_COLORS_SHOWCASE_URL',plugin_dir_url(__FILE__));
 
@@ -1336,10 +1346,27 @@ add_action('admin_menu',function(){
 function kashida_colors_showcase_help_page(){
     if(!current_user_can('edit_posts')) return;
     $examples=['[kashida_collections]','[kashida_collections groups="KCS-0001,KCS-0002" desktop="4" tablet="2" mobile="1" shape="rectangle"]','[kashida_collections desktop="5" tablet="3" mobile="2" shape="square"]','[kashida_collections desktop="4" tablet="2" mobile="2" shape="circle"]','[kashida_collections desktop="5" tablet="3" mobile="2" shape="compact"]','[kashida_colors_showcase group="KCS-0001" shape="rectangle"]','[kashida_colors_showcase group="KCS-0001" shape="circle"]','[kashida_colors_showcase group="KCS-0001" shape="compact"]','[kashida_colors_showcase groups="KCS-0001,KCS-0002" desktop="6" tablet="4" mobile="2"]','[kashida_colors_showcase group="KCS-0001" search="false" filter="false" sort="false"]','[kashida_colors_showcase group="KCS-0001" show_code="false" show_hex="true" show_rgb="true" show_hsl="true"]','[kashida_colors_showcase group="KCS-0001" similar="false"]','[kashida_colors_showcase group="KCS-0001" desktop="5" tablet="3" mobile="2" show_image="false" sort="true"]'];
-    ?><div class="wrap kcs-help-page" dir="rtl">
+    ?><div class="wrap kcs-help-page" dir="<?php echo is_rtl()?'rtl':'ltr'; ?>">
     
-    <div class="kcs-help-card" style="margin-top:20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div style="width:52px;height:52px;border-radius:10px;background:#fff;border:1px solid #e5e7eb;display:flex;align-items:center;justify-content:center"><img src="<?php echo esc_url(KASHIDA_COLORS_SHOWCASE_URL.'assets/kashida-mark.svg'); ?>" alt="Kashida" width="42" height="42" style="display:block;object-fit:contain"></div><div><h2 style="margin:0 0 6px"><?php echo esc_html(kashida_colors_showcase_t('plugin_info','Plugin Information')); ?></h2><div class="kcs-help-meta"><div><strong><?php echo esc_html(kashida_colors_showcase_t('plugin_name_label','Plugin Name')); ?></strong><span>Kashida Color Library</span></div><div><strong><?php echo esc_html(kashida_colors_showcase_t('version','Version')); ?></strong><span><?php echo esc_html(KASHIDA_COLORS_SHOWCASE_VERSION); ?></span></div><div><strong><?php echo esc_html(kashida_colors_showcase_t('author','Author')); ?></strong><span>Kashida Media Services by Mrwan elGobee</span></div><div><strong><?php echo esc_html(kashida_colors_showcase_t('website','Website')); ?></strong><span><a href="https://kashida.ly/" target="_blank" rel="noopener noreferrer">https://kashida.ly/</a></span></div></div></div></div>
-    <div class="kcs-help-hero"><h1><?php echo esc_html(kashida_colors_showcase_t('help_title','Kashida Color Library Help')); ?></h1><p><?php echo esc_html(kashida_colors_showcase_t('help_intro','Guide to managing color groups, entering and importing color data, defining a custom attribute for each group, preparing the color table, and using the Shortcode to display colors on your website.')); ?></p></div>
+    <div class="kcs-help-hero">
+      <div class="kcs-help-brand">
+        <img src="<?php echo esc_url(KASHIDA_COLORS_SHOWCASE_URL.'assets/kashida-mark.svg'); ?>" alt="Kashida" width="58" height="58">
+        <div class="kcs-help-heading">
+          <h1><?php echo esc_html(kashida_colors_showcase_t('help_title','Kashida Color Library Help')); ?></h1>
+          <p><?php echo esc_html(kashida_colors_showcase_t('help_intro','Guide to managing color groups, entering and importing color data, defining a custom attribute for each group, preparing the color table, and using the Shortcode to display colors on your website.')); ?></p>
+        </div>
+        <span class="kcs-help-badge">Kashida Color Library <?php echo esc_html(KASHIDA_COLORS_SHOWCASE_VERSION); ?></span>
+      </div>
+    </div>
+    <div class="kcs-help-card kcs-help-plugin-info">
+      <h2><?php echo esc_html(kashida_colors_showcase_t('plugin_info','Plugin Information')); ?></h2>
+      <div class="kcs-help-meta">
+        <div><strong><?php echo esc_html(kashida_colors_showcase_t('plugin_name_label','Plugin Name')); ?></strong><span>Kashida Color Library</span></div>
+        <div><strong><?php echo esc_html(kashida_colors_showcase_t('version','Version')); ?></strong><span><?php echo esc_html(KASHIDA_COLORS_SHOWCASE_VERSION); ?></span></div>
+        <div><strong><?php echo esc_html(kashida_colors_showcase_t('author','Author')); ?></strong><span>Kashida Media Services by Mrwan elGobee</span></div>
+        <div><strong><?php echo esc_html(kashida_colors_showcase_t('website','Website')); ?></strong><span><a href="https://kashida.ly/" target="_blank" rel="noopener noreferrer">https://kashida.ly/</a></span></div>
+      </div>
+    </div>
     <div class="kcs-help-card" style="margin-bottom:16px"><h2><?php echo esc_html(kashida_colors_showcase_t('help_collections_title','2.5. Collection Listing')); ?></h2><p><?php echo esc_html(kashida_colors_showcase_t('help_collections_intro','Use the Collection Listing shortcode to display published color groups. Draft groups are not shown on the public collection listing. Each collection can optionally use its featured image as a cover at the top of the card.')); ?></p><code class="kcs-help-code">[kashida_collections]</code><p><?php echo esc_html(kashida_colors_showcase_t('help_status','Group status follows the standard WordPress Draft/Published workflow. Only published groups are publicly accessible and included in Collection Listing.')); ?></p><p><?php echo esc_html(kashida_colors_showcase_t('help_collection_shape','The Collection Listing shortcode supports rectangle, square, circle, and compact card shapes using shape="rectangle", shape="square", shape="circle", or shape="compact".')); ?></p><code class="kcs-help-code">[kashida_collections desktop="5" tablet="3" mobile="2" shape="square"]</code></div>
 
     <div class="kcs-help-grid">
@@ -1538,7 +1565,9 @@ function kashida_colors_showcase_admin_color_assets($hook){
         return;
     }
 
-    wp_enqueue_style('kashida-colors-showcase-admin-colors', KASHIDA_COLORS_SHOWCASE_URL.'assets/kashida-colors-admin.css', array(), KASHIDA_COLORS_SHOWCASE_VERSION);
+    $admin_css_path = KASHIDA_COLORS_SHOWCASE_DIR . 'assets/kashida-colors-admin.css';
+    $admin_css_version = file_exists($admin_css_path) ? (string) filemtime($admin_css_path) : KASHIDA_COLORS_SHOWCASE_VERSION;
+    wp_enqueue_style('kashida-colors-showcase-admin-colors', KASHIDA_COLORS_SHOWCASE_URL.'assets/kashida-colors-admin.css', array(), $admin_css_version);
 
     if ($is_group_editor) {
         wp_enqueue_script('kashida-colors-showcase-admin-colors', KASHIDA_COLORS_SHOWCASE_URL.'assets/kashida-colors-admin.js', array('jquery'), KASHIDA_COLORS_SHOWCASE_VERSION, true);

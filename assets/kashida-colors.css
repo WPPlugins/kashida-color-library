@@ -245,3 +245,26 @@ kcs-collections{width:100%}.kcs-collections-grid{display:grid;grid-template-colu
   .kcs-color-shape-compact .kcs-copy-btn,
   .kcs-color-shape-compact .kcs-select-btn{transition:none;}
 }
+
+
+/* RTL presentation for Arabic and other right-to-left site languages */
+body.rtl .kcs-colors-showcase,
+body.rtl .kcs-color-group,
+body.rtl .kcs-collections,
+html[dir="rtl"] .kcs-colors-showcase,
+html[dir="rtl"] .kcs-color-group,
+html[dir="rtl"] .kcs-collections{direction:rtl;text-align:right}
+body.rtl .kcs-color-search,
+body.rtl .kcs-color-toolbar,
+html[dir="rtl"] .kcs-color-search,
+html[dir="rtl"] .kcs-color-toolbar{direction:rtl}
+body.rtl .kcs-color-search input,
+html[dir="rtl"] .kcs-color-search input{direction:rtl;text-align:right}
+body.rtl .kcs-color-hex,
+body.rtl .kcs-color-code,
+body.rtl .kcs-color-rgb,
+body.rtl .kcs-color-hsl,
+html[dir="rtl"] .kcs-color-hex,
+html[dir="rtl"] .kcs-color-code,
+html[dir="rtl"] .kcs-color-rgb,
+html[dir="rtl"] .kcs-color-hsl{direction:ltr;unicode-bidi:embed;text-align:left}

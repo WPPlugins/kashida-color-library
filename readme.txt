@@ -4,7 +4,7 @@ Tags: colors, color palette, color swatches, color picker, shortcode
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.6.11
+Stable tag: 2.6.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,18 @@ No. Public shortcodes and Collection Listing include published groups only.
 Yes. The interface is translation-ready. This release includes an Arabic translation catalog in the `languages` directory when the PO/MO files are installed with the plugin.
 
 == Changelog ==
+
+= 2.6.14 =
+* Redesigned the Help page to match the Settings page layout.
+* Expanded Help and Settings pages to use the available WordPress admin content width.
+* Improved spacing, alignment, and responsive behavior.
+* Refined RTL and LTR support for Arabic and English.
+* Improved the presentation of import templates, tables, and shortcode examples.
+
+= 2.6.13 =
+* Improve Arabic RTL layout and settings page styling.
+* Update Arabic translation catalog metadata.
+
 
 = 2.6.11 =
 * Corrected translation documentation and clarified the primary shortcode.

@@ -211,3 +211,28 @@
  .kcs-help-page .kcs-help-downloads{align-items:stretch;flex-direction:column;}
  .kcs-help-page .kcs-help-downloads .button{width:100%;}
 }
+
+/* Kashida unified admin header and information panel */
+.kcs-settings-page .kcs-unified-header,.kcs-help-page .kcs-unified-header{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:80px;background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:16px 22px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.04);color:#1d2327}
+.kcs-unified-identity{display:flex;align-items:center;gap:14px;min-width:0}
+.kcs-unified-identity>img{display:block;width:48px;height:48px;flex:0 0 48px;object-fit:contain;background:#17243a;border-radius:9px;padding:5px}
+.kcs-unified-identity h1{margin:0!important;padding:0!important;float:none!important;color:#1d2327!important;font-size:22px!important;line-height:1.25!important;font-weight:600}
+.kcs-unified-kashida-logo{display:flex;align-items:center;flex:0 0 auto}
+.kcs-unified-kashida-logo img{display:block;width:165px;max-height:44px;height:auto;object-fit:contain}
+.kcs-unified-info{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:14px 18px;margin:0 0 22px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.kcs-unified-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kcs-unified-meta p{margin:0!important;color:#50575e!important;font-size:13px;line-height:1.6}
+.kcs-settings-page .kcs-unified-meta .kcs-settings-badge,.kcs-help-page .kcs-unified-meta .kcs-help-badge{display:inline-flex;align-items:center;background:#fff0ed;border:0;border-radius:20px;padding:4px 10px;color:#c34e3b;font-size:12px;font-weight:500;white-space:nowrap}
+.kcs-unified-footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;border-top:1px solid #dcdcde;margin:22px 0 0;padding:16px 4px;color:#646970;font-size:12px}
+.kcs-unified-footer img{width:22px;height:22px;object-fit:contain}
+.kcs-unified-footer a{color:#2271b1;text-decoration:none}.kcs-unified-footer a:hover{text-decoration:underline}
+.kcs-plugin-promo{margin:18px 0 4px;padding:12px;border:1px solid #e2e4e7;border-radius:9px;background:#fff}
+.kcs-plugin-promo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:#646970;font-size:12px}
+.kcs-plugin-promo-head strong{font-weight:600;color:#50545a}
+.kcs-plugin-promo-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 18px}
+.kcs-plugin-promo-item{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;padding:4px;color:#50575e;text-decoration:none;font-size:12px;font-weight:400;line-height:1.4;text-align:center;min-width:0}
+.kcs-plugin-promo-item img{display:block;width:48px;height:48px;object-fit:contain;border-radius:10px}
+.kcs-plugin-promo-item .dashicons{font-size:40px;width:48px;height:48px;color:#8c8f94}
+.kcs-plugin-promo-item:hover{color:#f05c41}
+.kcs-plugin-promo-item:hover img{opacity:.88}
+@media(max-width:782px){.kcs-settings-page .kcs-unified-header,.kcs-help-page .kcs-unified-header{padding:14px;gap:10px}.kcs-unified-identity{gap:10px}.kcs-unified-identity>img{width:42px;height:42px;flex-basis:42px}.kcs-unified-identity h1{font-size:18px!important}.kcs-unified-kashida-logo img{width:120px}.kcs-unified-info{padding:14px}.kcs-plugin-promo-list{grid-template-columns:repeat(2,minmax(0,1fr))}}

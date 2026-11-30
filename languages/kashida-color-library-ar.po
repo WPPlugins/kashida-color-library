@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Kashida Color Library 2.6.13\n"
+"Project-Id-Version: Kashida Color Library 2.7.0\n"
 "Language: ar\n"
 "Language-Team: Arabic\n"
 "MIME-Version: 1.0\n"

@@ -1,18 +1,18 @@
 === Kashida Color Library ===
 Contributors: mrwanbg
-Tags: colors, color palette, color swatches, color picker, shortcode
+Tags: color palette, color swatches, colors, palette, color
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.6.14
+Stable tag: 2.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Create responsive color collections with custom attributes, search, similar colors, and CSV, XLSX, or ZIP import.
+Create a WordPress color library and catalog with responsive color swatches, custom attributes, search, and CSV, XLSX, or ZIP import.
 
 == Description ==
 
-Kashida Color Library is a lightweight WordPress plugin for creating, managing, and displaying reusable color collections.
+Kashida Color Library is a WordPress color library plugin for creating, managing, and displaying reusable color collections, color catalogs, and responsive color swatches.
 
 Use it for paint, fabrics, interior materials, plastics, wood, ceramics, printing, automotive, cosmetics, product catalogs, and any business that needs a dedicated color guide.
 
@@ -69,8 +69,14 @@ Control visible color information:
 
 The legacy `[paint_colors]` shortcode may remain available in existing installations, but `[kashida_colors_showcase]` is the recommended namespaced shortcode.
 
+= Paint Visualizer Integration =
+* Provides public, read-only REST API endpoints for the Kashida Paint Visualizer.
+* Lists published and active color groups and provides paginated, searchable color data for each group.
+* Excludes unpublished or disabled groups and colors with invalid HEX values from the integration API.
+* Keeps the integration focused on color data without exposing sample-image attachments or administrative metadata.
+
 = Lightweight and Translation Ready =
-The core plugin does not require an external API or third-party service. It uses WordPress data storage and is prepared for translation with gettext and multilingual plugins such as Polylang.
+The core plugin does not depend on an external API or third-party service for its color management and display features. Its read-only REST API is available for supported integrations such as Kashida Paint Visualizer. The plugin uses WordPress data storage and is prepared for translation with gettext and multilingual plugins such as Polylang.
 
 == الوصف باللغة العربية ==
 
@@ -90,6 +96,8 @@ The core plugin does not require an external API or third-party service. It uses
 * استيراد CSV وXLSX وZIP مع معاينة البيانات ومعالجة التكرارات.
 * تصدير بيانات المجموعات إلى CSV أو XLSX.
 * منشئ رموز مختصرة لتخصيص العرض دون كتابة كود.
+* واجهة REST API للقراءة فقط لربط مكتبة الألوان بمحاكي كشيدة للطلاء، مع عرض المجموعات المنشورة والمفعّلة وألوانها مع البحث وترقيم الصفحات.
+* استبعاد المجموعات غير المنشورة أو المعطّلة والألوان ذات قيم HEX غير الصالحة من واجهة التكامل، دون كشف المرفقات أو البيانات الإدارية.
 * جاهزية الترجمة باستخدام ملفات gettext ودعم إضافات متعددة اللغات مثل Polylang.
 
 = أمثلة الرموز المختصرة =
@@ -135,6 +143,12 @@ The core plugin does not require an external API or third-party service. It uses
 = Does the plugin require an external API? =
 No. The core color management and display features work within WordPress and do not require an external API.
 
+= Can I create a color catalog or color library in WordPress? =
+Yes. Create reusable color groups with color names, product codes, HEX values, sample images, and custom attributes, then display published collections on your WordPress site using responsive layouts and shortcodes.
+
+= Can I use it to display color swatches? =
+Yes. Display color collections as rectangle, square, circle, or compact color swatches. You can configure responsive columns for desktop, tablet, and mobile devices.
+
 = Can I use it for products other than paint? =
 Yes. It is a general-purpose color guide for fabrics, materials, product catalogs, and any industry that uses color collections.
 
@@ -152,12 +166,15 @@ Yes. The interface is translation-ready. This release includes an Arabic transla
 
 == Changelog ==
 
-= 2.6.14 =
-* Redesigned the Help page to match the Settings page layout.
-* Expanded Help and Settings pages to use the available WordPress admin content width.
-* Improved spacing, alignment, and responsive behavior.
-* Refined RTL and LTR support for Arabic and English.
-* Improved the presentation of import templates, tables, and shortcode examples.
+= 2.7.0 =
+* Add public read-only REST API endpoints for listing published active groups and paginated, searchable color rows for the Kashida Paint Visualizer integration.
+* Exclude unpublished, disabled, and invalid-HEX rows from the integration API without exposing sample image attachments or administrative metadata.
+* Improve color-group lookup by using the group's registered slug, avoiding an additional metadata query.
+* Remove manual text-domain loading and rely on WordPress automatic translation loading.
+* Verify compatibility with WordPress 7.2 and PHP 8.6 in WordPress Playground.
+* Test plugin activation, core color-management features, CSV/XLSX/ZIP imports, and the Paint Visualizer integration successfully in the test environment.
+* Run WordPress Plugin Check successfully: no errors found.
+* Update the Tested up to value to WordPress 7.2; the plugin version remains 2.7.0.
 
 = 2.6.13 =
 * Improve Arabic RTL layout and settings page styling.

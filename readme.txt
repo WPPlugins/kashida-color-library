@@ -4,7 +4,7 @@ Tags: color palette, color swatches, colors, palette, color
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.7.0
+Stable tag: 2.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,8 +75,8 @@ The legacy `[paint_colors]` shortcode may remain available in existing installat
 * Excludes unpublished or disabled groups and colors with invalid HEX values from the integration API.
 * Keeps the integration focused on color data without exposing sample-image attachments or administrative metadata.
 
-= Lightweight and Translation Ready =
-The core plugin does not depend on an external API or third-party service for its color management and display features. Its read-only REST API is available for supported integrations such as Kashida Paint Visualizer. The plugin uses WordPress data storage and is prepared for translation with gettext and multilingual plugins such as Polylang.
+= Multilingual and Lightweight =
+The core plugin does not depend on an external API or third-party service for its color management and display features. Its read-only REST API is available for supported integrations such as Kashida Paint Visualizer. The interface is translation-ready with gettext and supports multilingual color-group translations through Polylang and WPML. When either multilingual plugin is not active, the core color library continues to work as a standard WordPress plugin.
 
 == الوصف باللغة العربية ==
 
@@ -98,7 +98,8 @@ The core plugin does not depend on an external API or third-party service for it
 * منشئ رموز مختصرة لتخصيص العرض دون كتابة كود.
 * واجهة REST API للقراءة فقط لربط مكتبة الألوان بمحاكي كشيدة للطلاء، مع عرض المجموعات المنشورة والمفعّلة وألوانها مع البحث وترقيم الصفحات.
 * استبعاد المجموعات غير المنشورة أو المعطّلة والألوان ذات قيم HEX غير الصالحة من واجهة التكامل، دون كشف المرفقات أو البيانات الإدارية.
-* جاهزية الترجمة باستخدام ملفات gettext ودعم إضافات متعددة اللغات مثل Polylang.
+* واجهة قابلة للترجمة باستخدام gettext، مع دعم ترجمة مجموعات الألوان عبر Polylang وWPML.
+* استمرار عمل الوظائف الأساسية عند عدم تثبيت أي إضافة لإدارة تعدد اللغات.
 
 = أمثلة الرموز المختصرة =
 عرض مجموعة ألوان:
@@ -138,6 +139,15 @@ The core plugin does not depend on an external API or third-party service for it
 5. Configure the group attribute and display options.
 6. Use the Shortcode Generator and paste the generated shortcode into a page or post.
 
+== Screenshots ==
+
+1. Color Groups: manage color collections, group codes, descriptions, featured images, and custom attributes.
+2. Color Swatches: display color collections using rectangle, square, circle, and compact layouts.
+3. Color Information: view color names, commercial codes, HEX values, and available color details.
+4. Import and Export: import color data from CSV, XLSX, or ZIP files and export group data.
+5. Shortcode Generator: configure color groups, responsive columns, layouts, and visible display options.
+6. Multilingual Groups: manage translated color groups with supported multilingual plugins.
+
 == Frequently Asked Questions ==
 
 = Does the plugin require an external API? =
@@ -161,10 +171,15 @@ Yes. Use the `groups` attribute with comma-separated group codes.
 = Are draft groups publicly visible? =
 No. Public shortcodes and Collection Listing include published groups only.
 
-= Can I translate the plugin? =
-Yes. The interface is translation-ready. This release includes an Arabic translation catalog in the `languages` directory when the PO/MO files are installed with the plugin.
+= Can I translate the plugin and color groups? =
+Yes. The interface is translation-ready and includes an Arabic translation catalog. Color groups can also be translated using supported multilingual plugins, including Polylang and WPML.
 
 == Changelog ==
+
+= 2.8.0 =
+* Add multilingual color-group translation support for Polylang and WPML.
+* Add a language switcher for translated color-group pages.
+* Improve multilingual group translation management and integration compatibility.
 
 = 2.7.0 =
 * Add public read-only REST API endpoints for listing published active groups and paginated, searchable color rows for the Kashida Paint Visualizer integration.

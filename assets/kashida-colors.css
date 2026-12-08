@@ -268,3 +268,10 @@ html[dir="rtl"] .kcs-color-hex,
 html[dir="rtl"] .kcs-color-code,
 html[dir="rtl"] .kcs-color-rgb,
 html[dir="rtl"] .kcs-color-hsl{direction:ltr;unicode-bidi:embed;text-align:left}
+
+
+/* Group translation navigation */
+.kcs-group-language-switcher{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
+.kcs-group-language-switcher .kcs-group-language-current{font-size:12px;font-weight:700;color:#475569;margin-inline-end:4px}
+.kcs-group-language-switcher .kcs-group-language-link{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:4px 10px;border:1px solid #e2e8f0;border-radius:7px;color:inherit;text-decoration:none;font-size:12px;line-height:1.4}
+.kcs-group-language-switcher .kcs-group-language-link:hover{border-color:var(--kcs-primary,#64748b);color:var(--kcs-primary,#334155)}

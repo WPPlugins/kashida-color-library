@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Kashida Color Library 2.7.0\n"
+"Project-Id-Version: Kashida Color Library 2.8.0\n"
 "Language: ar\n"
 "Language-Team: Arabic\n"
 "MIME-Version: 1.0\n"
@@ -932,3 +932,40 @@ msgstr "إظهار صورة العينة المتراكبة."
 
 msgid "The public group page uses the color shape, responsive columns, display options, attribute filter, search, and sorting settings."
 msgstr "تستخدم صفحة المجموعة العامة إعدادات شكل اللون والأعمدة المتجاوبة وخيارات العرض ومرشح السمة والبحث والترتيب."
+
+msgid "Connect this page to translations of the same color group. Color records remain completely independent for every language."
+msgstr "اربط هذه الصفحة بترجمات مجموعة الألوان نفسها. تظل سجلات الألوان مستقلة تماماً لكل لغة."
+
+msgid "Translation group"
+msgstr "مجموعة الترجمة"
+
+msgid "This is an independent / original group"
+msgstr "هذه مجموعة مستقلة / أصلية"
+
+msgid "Group #%d"
+msgstr "المجموعة رقم %d"
+
+msgid "Choose an existing group to make this page one of its translations. Select independent/original for a separate group."
+msgstr "اختر مجموعة موجودة لجعل هذه الصفحة إحدى ترجماتها. اختر مستقل/أصلي لإنشاء مجموعة منفصلة."
+
+msgid "Page language"
+msgstr "لغة الصفحة"
+
+msgid "Use the language assigned by the multilingual plugin"
+msgstr "استخدم اللغة المحددة بواسطة إضافة تعدد اللغات"
+
+msgid "Used for language switching when no multilingual plugin provides the language automatically."
+msgstr "تُستخدم لتبديل اللغة عندما لا توفر إضافة تعدد اللغات اللغة تلقائياً."
+
+msgid "Important: linking translations does not copy, synchronize, or overwrite colors, color codes, attributes, imports, or display settings."
+msgstr "مهم: ربط الترجمات لا ينسخ الألوان أو أكوادها أو السمات أو عمليات الاستيراد أو إعدادات العرض، ولا يزامنها أو يستبدلها."
+
+msgid "Translation set ID:"
+msgstr "معرّف مجموعة الترجمة:"
+
+msgid "Available translations"
+msgstr "الترجمات المتاحة"
+
+msgid "Current language"
+msgstr "اللغة الحالية"
+

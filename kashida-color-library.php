@@ -2,7 +2,7 @@
 /*
  * Plugin Name: Kashida Color Library
  * Description: A lightweight WordPress plugin to organize, display, and manage color collections.
- * Version: 2.7.0
+ * Version: 2.8.0
  * Author: Kashida Media Services
  * Author URI: https://kashida.ly/
  * License: GPL-2.0-or-later
@@ -13,6 +13,22 @@
 if (!defined('ABSPATH')) exit;
 
 /**
+ * Load translations bundled with the plugin as a fallback.
+ *
+ * WordPress.org language packs are loaded automatically by WordPress. This
+ * fallback is required for the Arabic and French catalogs shipped in /languages.
+ */
+function kashida_colors_showcase_load_textdomain() {
+    // phpcs:ignore WordPress.WP.DeprecatedFunctions.load_plugin_textdomain -- Required to load translation catalogs bundled with the plugin when no WordPress.org language pack is installed.
+    load_plugin_textdomain(
+        'kashida-color-library',
+        false,
+        dirname(plugin_basename(__FILE__)) . '/languages'
+    );
+}
+add_action('init', 'kashida_colors_showcase_load_textdomain', 0);
+
+/**
  * Register handles for context-specific inline admin assets.
  */
 function kashida_colors_showcase_register_admin_inline_assets() {
@@ -21,7 +37,7 @@ function kashida_colors_showcase_register_admin_inline_assets() {
 }
 add_action('admin_enqueue_scripts', 'kashida_colors_showcase_register_admin_inline_assets', 1);
 
-define('KASHIDA_COLORS_SHOWCASE_VERSION','2.7.0');
+define('KASHIDA_COLORS_SHOWCASE_VERSION','2.8.0');
 define('KASHIDA_COLORS_SHOWCASE_DIR',plugin_dir_path(__FILE__));
 define('KASHIDA_COLORS_SHOWCASE_URL',plugin_dir_url(__FILE__));
 
@@ -377,6 +393,13 @@ function kashida_colors_showcase_script_kashida_admin_menu(){
 
 add_action('admin_head','kashida_colors_showcase_style_kashida_admin_menu');
 add_action('admin_footer','kashida_colors_showcase_script_kashida_admin_menu');
+
+
+/** Make the color-group post type available for translation in Polylang. */
+add_filter('pll_get_post_types', function($post_types, $is_settings = false) {
+    $post_types['kashida_color_group'] = true;
+    return $post_types;
+}, 10, 2);
 
 function kashida_colors_showcase_register_color_group_post_type(){
     register_post_type('kashida_color_group',[
@@ -849,16 +872,41 @@ function kashida_colors_showcase_translation_strings(){
     return $strings;
 }
 function kashida_colors_showcase_register_polylang_strings(){
-    if(!function_exists('pll_register_string')) return;
-    foreach(kashida_colors_showcase_translation_strings() as $key=>$default){ pll_register_string('kashida_colors_showcase_'.$key,$default,'Kashida Color Library',false); }
+    foreach (kashida_colors_showcase_translation_strings() as $key => $default) {
+        if (function_exists('pll_register_string')) {
+            pll_register_string('kashida_colors_showcase_' . $key, $default, 'Kashida Color Library', false);
+        }
+        if (has_action('wpml_register_single_string')) {
+            do_action('wpml_register_single_string', 'Kashida Color Library', 'kashida_colors_showcase_' . $key, $default);
+        }
+    }
 }
 add_action('init','kashida_colors_showcase_register_polylang_strings',5);
 function kashida_colors_showcase_t($key,$default=''){
     $strings = kashida_colors_showcase_translation_strings();
     $source = $strings[$key] ?? $default;
+
+    if (has_filter('wpml_translate_single_string')) {
+        $wpml_translated = apply_filters(
+            'wpml_translate_single_string',
+            $source,
+            'Kashida Color Library',
+            'kashida_colors_showcase_' . $key
+        );
+        if (is_string($wpml_translated) && $wpml_translated !== $source) {
+            return $wpml_translated;
+        }
+    }
+
     if (function_exists('pll__')) {
         $translated = pll__($source);
         if ($translated !== $source) { return $translated; }
+    }
+
+    // Fall back to the active WordPress locale and the plugin's PO/MO catalog.
+    $gettext_translated = __($source, 'kashida-color-library');
+    if ($gettext_translated !== $source) {
+        return $gettext_translated;
     }
     if ($key === 'menu_name') {
         return _x('Color Library', 'kcs_menu_name', 'kashida-color-library');
@@ -1771,10 +1819,210 @@ Warm Gray | A-003 | #8A8178 | Brushed | Surface | Warm Gray.png</div><div class=
     </div><?php
 }
 
+
+/**
+ * Multilingual color-group relationships.
+ *
+ * Each group keeps its own color records and settings. The translation group ID
+ * only connects page-level translations; it never copies or synchronizes colors.
+ */
+function kashida_colors_showcase_get_group_translation_root($post_id) {
+    $post_id = absint($post_id);
+    if (!$post_id) return 0;
+    $root = absint(get_post_meta($post_id, '_kcs_translation_group_id', true));
+    return $root ?: $post_id;
+}
+
+function kashida_colors_showcase_get_group_language_code($post_id) {
+    $post_id = absint($post_id);
+    if (!$post_id) return '';
+
+    if (function_exists('pll_get_post_language')) {
+        $language = pll_get_post_language($post_id, 'slug');
+        if ($language) return sanitize_key($language);
+    }
+
+    $wpml_language = apply_filters('wpml_element_language_code', null, [
+        'element_id' => $post_id,
+        'element_type' => 'post_kashida_color_group',
+    ]);
+    if ($wpml_language) return sanitize_key($wpml_language);
+
+    $saved = get_post_meta($post_id, '_kcs_group_language', true);
+    return $saved ? sanitize_key($saved) : '';
+}
+
+function kashida_colors_showcase_get_available_group_languages() {
+    $languages = [];
+
+    if (function_exists('pll_languages_list')) {
+        $slugs = pll_languages_list(['fields' => 'slug']);
+        $names = pll_languages_list(['fields' => 'name']);
+        foreach ((array) $slugs as $index => $slug) {
+            $name = isset($names[$index]) ? (string) $names[$index] : $slug;
+            $languages[sanitize_key($slug)] = $name . ' (' . $slug . ')';
+        }
+    }
+
+    if (!$languages) {
+        $wpml_languages = apply_filters('wpml_active_languages', null, [
+            'skip_missing' => 0,
+            'orderby' => 'code',
+        ]);
+        if (is_array($wpml_languages)) {
+            foreach ($wpml_languages as $code => $details) {
+                $label = !empty($details['translated_name']) ? $details['translated_name'] : (!empty($details['native_name']) ? $details['native_name'] : $code);
+                $languages[sanitize_key($code)] = $label . ' (' . $code . ')';
+            }
+        }
+    }
+
+    if (!$languages) {
+        $languages = [
+            'ar' => 'العربية (ar)',
+            'en' => 'English (en)',
+            'fr' => 'Français (fr)',
+            'fr_fr' => 'Français - France (fr_FR)',
+        ];
+    }
+
+    return $languages;
+}
+
+function kashida_colors_showcase_get_group_translation_members($post_id) {
+    $root = kashida_colors_showcase_get_group_translation_root($post_id);
+    if (!$root) return [];
+
+    $ids = get_posts([
+        'post_type' => 'kashida_color_group',
+        'post_status' => ['publish', 'draft', 'pending', 'private', 'future'],
+        'posts_per_page' => -1,
+        'fields' => 'ids',
+        'meta_key' => '_kcs_translation_group_id',
+        'meta_value' => $root,
+        'no_found_rows' => true,
+    ]);
+
+    $members = [];
+    foreach ($ids as $id) {
+        if (kashida_colors_showcase_get_group_translation_root($id) === $root) {
+            $members[] = absint($id);
+        }
+    }
+    if (!in_array($root, $members, true) && get_post_type($root) === 'kashida_color_group') {
+        $members[] = $root;
+    }
+    return array_values(array_unique($members));
+}
+
+/** Synchronize only translation relationships with installed multilingual plugins. */
+function kashida_colors_showcase_sync_group_translation_plugins($post_id, $root_id, $language) {
+    $post_id = absint($post_id);
+    $root_id = absint($root_id);
+    $language = sanitize_key($language);
+    if (!$post_id || !$root_id || !$language) return;
+
+    if (function_exists('pll_set_post_language')) {
+        pll_set_post_language($post_id, $language);
+        $translations = [];
+        foreach (kashida_colors_showcase_get_group_translation_members($post_id) as $member_id) {
+            $member_language = kashida_colors_showcase_get_group_language_code($member_id);
+            if ($member_language) $translations[$member_language] = $member_id;
+        }
+        $translations[$language] = $post_id;
+        if (function_exists('pll_save_post_translations') && count($translations) > 1) {
+            pll_save_post_translations($translations);
+        }
+    }
+
+    if (has_filter('wpml_element_trid') && has_action('wpml_set_element_language_details')) {
+        $trid = apply_filters('wpml_element_trid', null, $root_id, 'post_kashida_color_group');
+        if (!$trid && $post_id !== $root_id) {
+            $root_language = kashida_colors_showcase_get_group_language_code($root_id);
+            if (!$root_language) $root_language = sanitize_key(substr(get_locale(), 0, 2));
+            do_action('wpml_set_element_language_details', [
+                'element_id' => $root_id,
+                'element_type' => 'post_kashida_color_group',
+                'trid' => false,
+                'language_code' => $root_language,
+                'source_language_code' => null,
+            ]);
+            $trid = apply_filters('wpml_element_trid', null, $root_id, 'post_kashida_color_group');
+        }
+        do_action('wpml_set_element_language_details', [
+            'element_id' => $post_id,
+            'element_type' => 'post_kashida_color_group',
+            'trid' => $trid ? $trid : false,
+            'language_code' => $language,
+            'source_language_code' => ($post_id === $root_id) ? null : kashida_colors_showcase_get_group_language_code($root_id),
+        ]);
+    }
+}
+
+function kashida_colors_showcase_render_group_translations_metabox($post) {
+    $root = kashida_colors_showcase_get_group_translation_root($post->ID);
+    $stored_root = absint(get_post_meta($post->ID, '_kcs_translation_group_id', true));
+    $language = kashida_colors_showcase_get_group_language_code($post->ID);
+    if (!$language) $language = sanitize_key(substr(get_locale(), 0, 2));
+
+    $groups = get_posts([
+        'post_type' => 'kashida_color_group',
+        'post_status' => ['publish', 'draft', 'pending', 'private', 'future'],
+        'posts_per_page' => 300,
+        'orderby' => 'title',
+        'order' => 'ASC',
+        'no_found_rows' => true,
+    ]);
+    $languages = kashida_colors_showcase_get_available_group_languages();
+    ?>
+    <div class="kcs-translation-settings">
+        <p><?php echo esc_html__('Connect this page to translations of the same color group. Color records remain completely independent for every language.', 'kashida-color-library'); ?></p>
+        <p>
+            <label for="kcs-translation-root"><strong><?php echo esc_html__('Translation group', 'kashida-color-library'); ?></strong></label>
+            <select name="kcs_translation_root" id="kcs-translation-root" style="width:100%;margin-top:5px">
+                <option value="0"><?php echo esc_html__('This is an independent / original group', 'kashida-color-library'); ?></option>
+                <?php $seen_translation_roots = []; foreach ($groups as $group) :
+                    if ((int) $group->ID === (int) $post->ID) continue;
+                    $group_root = kashida_colors_showcase_get_group_translation_root($group->ID);
+                    if ($group_root === $post->ID || isset($seen_translation_roots[$group_root])) continue;
+                    $seen_translation_roots[$group_root] = true;
+                    $root_post = get_post($group_root);
+                    $option_label = $root_post ? get_the_title($root_post) : get_the_title($group);
+                    // translators: %d is the numeric ID of the translated color group.
+                    $option_label .= ' — ' . sprintf(esc_html__('Group #%d', 'kashida-color-library'), $group_root);
+                    ?>
+                    <option value="<?php echo esc_attr($group_root); ?>" <?php selected($stored_root && $stored_root !== $post->ID ? $stored_root : 0, $group_root); ?>>
+                        <?php echo esc_html($option_label); ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <span class="description"><?php echo esc_html__('Choose an existing group to make this page one of its translations. Select independent/original for a separate group.', 'kashida-color-library'); ?></span>
+        </p>
+        <p>
+            <label for="kcs-group-language"><strong><?php echo esc_html__('Page language', 'kashida-color-library'); ?></strong></label>
+            <select name="kcs_group_language" id="kcs-group-language" style="width:100%;margin-top:5px">
+                <option value=""><?php echo esc_html__('Use the language assigned by the multilingual plugin', 'kashida-color-library'); ?></option>
+                <?php foreach ($languages as $code => $label) : ?>
+                    <option value="<?php echo esc_attr($code); ?>" <?php selected($language, $code); ?>><?php echo esc_html($label); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <span class="description"><?php echo esc_html__('Used for language switching when no multilingual plugin provides the language automatically.', 'kashida-color-library'); ?></span>
+        </p>
+        <p class="description">
+            <?php echo esc_html__('Important: linking translations does not copy, synchronize, or overwrite colors, color codes, attributes, imports, or display settings.', 'kashida-color-library'); ?>
+        </p>
+        <?php if ($stored_root) : ?>
+            <p><strong><?php echo esc_html__('Translation set ID:', 'kashida-color-library'); ?></strong> <code><?php echo esc_html((string) $root); ?></code></p>
+        <?php endif; ?>
+    </div>
+    <?php
+}
+
 add_action('add_meta_boxes',function(){
     add_meta_box('kashida_colors_showcase_colors_metabox',kashida_colors_showcase_t('colors_group_box','Color Group Colors'),'kashida_colors_showcase_colors_metabox_cb','kashida_color_group','normal','high');
     add_meta_box('kashida_colors_showcase_group_settings',kashida_colors_showcase_t('group_settings_box','Group Settings'),'kashida_colors_showcase_group_settings_cb','kashida_color_group','side','default');
     add_meta_box('kashida_colors_showcase_excel_import',kashida_colors_showcase_t('import_colors_box','Import Colors'),'kashida_colors_showcase_excel_import_cb','kashida_color_group','side','default');
+    add_meta_box('kcs_group_translations',esc_html__('Group Translations','kashida-color-library'),'kashida_colors_showcase_render_group_translations_metabox','kashida_color_group','side','default');
 });
 
 function kashida_colors_showcase_group_settings_cb($post){
@@ -2237,6 +2485,33 @@ function kashida_colors_showcase_save_group_data($post_id){
     kashida_colors_showcase_group_code($post_id);
     if(isset($_POST['kcs_group_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['kcs_group_nonce'])),'kcs_save_group') && !(defined('DOING_AUTOSAVE')&&DOING_AUTOSAVE) && current_user_can('edit_post',$post_id)){
         update_post_meta($post_id,'_kashida_colors_showcase_active',isset($_POST['kcs_active'])?'1':'0');
+        // Translation relationships are page-level only; color data is never synchronized.
+        if (isset($_POST['kcs_translation_root'])) {
+            $selected_root = absint(wp_unslash($_POST['kcs_translation_root']));
+            if ($selected_root && ($selected_root === $post_id || get_post_type($selected_root) !== 'kashida_color_group')) {
+                $selected_root = 0;
+            }
+            $root_id = $selected_root ? kashida_colors_showcase_get_group_translation_root($selected_root) : $post_id;
+            update_post_meta($post_id, '_kcs_translation_group_id', $root_id);
+            if (!$selected_root) {
+                // Keep this group as its own root unless another page explicitly joins it.
+                update_post_meta($post_id, '_kcs_translation_group_id', $post_id);
+            }
+            $group_language = isset($_POST['kcs_group_language']) ? sanitize_key(wp_unslash($_POST['kcs_group_language'])) : '';
+            if ($group_language !== '') {
+                update_post_meta($post_id, '_kcs_group_language', $group_language);
+                kashida_colors_showcase_sync_group_translation_plugins($post_id, $root_id, $group_language);
+            } elseif (function_exists('pll_get_post_language')) {
+                $detected_language = pll_get_post_language($post_id, 'slug');
+                if ($detected_language) update_post_meta($post_id, '_kcs_group_language', sanitize_key($detected_language));
+            } else {
+                $detected_language = apply_filters('wpml_element_language_code', null, [
+                    'element_id' => $post_id,
+                    'element_type' => 'post_kashida_color_group',
+                ]);
+                if ($detected_language) update_post_meta($post_id, '_kcs_group_language', sanitize_key($detected_language));
+            }
+        }
         $display_fields=['desktop_columns'=>['meta'=>'_kashida_colors_showcase_desktop','default'=>6,'max'=>12],'tablet_columns'=>['meta'=>'_kashida_colors_showcase_tablet','default'=>4,'max'=>8],'mobile_columns'=>['meta'=>'_kashida_colors_showcase_mobile','default'=>2,'max'=>6]];
         foreach($display_fields as $field=>$cfg){$v=absint($_POST['kcs_'.$field]??$cfg['default']);$v=max(1,min($cfg['max'],$v));update_post_meta($post_id,$cfg['meta'],(string)$v);}
         foreach(['name','code','hex','rgb','hsl','attribute','image'] as $field){update_post_meta($post_id,'_kashida_colors_showcase_show_'.$field,isset($_POST['kcs_show_'.$field])?'1':'0');}
@@ -2270,6 +2545,26 @@ function kashida_colors_showcase_save_group_data($post_id){
 }
 add_action('save_post_kashida_color_group','kashida_colors_showcase_save_group_data',10,1);
 
+
+/** Render links to available translated group pages without changing their color data. */
+function kashida_colors_showcase_render_group_language_switcher($post_id) {
+    $members = kashida_colors_showcase_get_group_translation_members($post_id);
+    if (count($members) < 2) return '';
+
+    $current_language = kashida_colors_showcase_get_group_language_code($post_id);
+    $links = [];
+    foreach ($members as $member_id) {
+        if ($member_id === absint($post_id) || get_post_status($member_id) !== 'publish') continue;
+        $language = kashida_colors_showcase_get_group_language_code($member_id);
+        $label = $language ? strtoupper($language) : get_the_title($member_id);
+        $links[] = '<a class="kcs-group-language-link" href="' . esc_url(get_permalink($member_id)) . '" hreflang="' . esc_attr($language) . '">' . esc_html($label) . '</a>';
+    }
+    if (!$links) return '';
+
+    $current_label = $current_language ? strtoupper($current_language) : esc_html__('Current language', 'kashida-color-library');
+    return '<nav class="kcs-group-language-switcher" aria-label="' . esc_attr__('Available translations', 'kashida-color-library') . '"><span class="kcs-group-language-current">' . esc_html($current_label) . '</span>' . implode('', $links) . '</nav>';
+}
+
 function kashida_colors_showcase_enqueue_frontend(){
     static $done=false;if($done)return;$done=true;
     wp_enqueue_style('kashida-colors-showcase-frontend',KASHIDA_COLORS_SHOWCASE_URL.'assets/kashida-colors.css',[],KASHIDA_COLORS_SHOWCASE_VERSION);
@@ -2278,6 +2573,13 @@ function kashida_colors_showcase_enqueue_frontend(){
         'selectText'=>kashida_colors_showcase_t('select','Select'),'selectedText'=>kashida_colors_showcase_t('selected','Selected'),'selectedCount'=>kashida_colors_showcase_t('selected_count','Selected color'),'selectedCountPlural'=>kashida_colors_showcase_t('selected_count_plural','Selected colors'),'showSelected'=>kashida_colors_showcase_t('show_selected','Show Selected'),'searchPlaceholder'=>kashida_colors_showcase_t('search_placeholder','Search by color name or code…'),'allAttributes'=>kashida_colors_showcase_t('all_attributes','All Attributes'),'attributeLabel'=>kashida_colors_showcase_t('attribute_label','Attribute'),'similar'=>kashida_colors_showcase_t('similar','Similar Colors'),'copied'=>kashida_colors_showcase_t('copied','Copied'),'empty'=>kashida_colors_showcase_t('empty','Select some colors first.'),'print'=>kashida_colors_showcase_t('print','Print'),'share'=>kashida_colors_showcase_t('share','Share'),'copy'=>kashida_colors_showcase_t('copy','Copy'),'noResults'=>kashida_colors_showcase_t('no_results','No matching results.'),'close'=>kashida_colors_showcase_t('close','Close'),'selectedColors'=>kashida_colors_showcase_t('selected_colors','Selected Colors'),'similarTo'=>kashida_colors_showcase_t('similar_to','Similar colors to'),'colorWheel'=>kashida_colors_showcase_t('color_wheel','Color Wheel'),'chooseColor'=>kashida_colors_showcase_t('choose_color','Choose a Color'),'findNearest'=>kashida_colors_showcase_t('find_nearest','Find Nearest'),'clearColor'=>kashida_colors_showcase_t('clear_color','Clear Color'),'nearestResults'=>kashida_colors_showcase_t('nearest_results','Nearest Colors'),'nearestHint'=>kashida_colors_showcase_t('nearest_hint','Choose a color from the wheel to display the nearest colors in the same color family.'),'noNearest'=>kashida_colors_showcase_t('no_nearest','No nearby colors were found in this color family.'),'colorName'=>kashida_colors_showcase_t('color_name','Color Name'),'colorCode'=>kashida_colors_showcase_t('color_code','Color Code')
     ]);
 }
+
+// Enqueue front-end styles before the theme header on standalone group pages.
+add_action('wp_enqueue_scripts', function() {
+    if (is_singular('kashida_color_group')) {
+        kashida_colors_showcase_enqueue_frontend();
+    }
+}, 20);
 
 /** Return true when a color group is public and enabled for the read-only catalog API. */
 function kashida_colors_showcase_api_group_is_available($post_id){
@@ -2313,20 +2615,45 @@ function kashida_colors_showcase_api_group_code($post_id){
 }
 
 /** List published, enabled color groups for the public read-only Visualizer catalog. */
-function kashida_colors_showcase_api_list_groups(){
-    $posts=get_posts([
+function kashida_colors_showcase_api_list_groups($request = null){
+    $language = '';
+    if ($request instanceof WP_REST_Request) {
+        $language = sanitize_key((string) $request->get_param('lang'));
+    }
+
+    $query = [
         'post_type'=>'kashida_color_group',
         'post_status'=>'publish',
         'posts_per_page'=>-1,
         'orderby'=>'title',
         'order'=>'ASC',
         'no_found_rows'=>true,
-    ]);
+    ];
+
+    // Apply language filtering in the database query so translated groups
+    // from other languages are never returned to the Visualizer.
+    if ($language !== '') {
+        $query['meta_key'] = '_kcs_group_language';
+        $query['meta_value'] = $language;
+    }
+
+    $posts=get_posts($query);
     $data=[];
     foreach($posts as $post){
         if((string)get_post_meta($post->ID,'_kashida_colors_showcase_active',true)==='0'){
             continue;
         }
+
+        // Defensively verify the language returned by the translation adapter.
+        if ($language !== '') {
+            $group_language = function_exists('kashida_colors_showcase_get_group_language_code')
+                ? sanitize_key((string) kashida_colors_showcase_get_group_language_code($post->ID))
+                : sanitize_key((string) get_post_meta($post->ID, '_kcs_group_language', true));
+            if ($group_language !== $language) {
+                continue;
+            }
+        }
+
         $colors=kashida_colors_showcase_api_colors($post->ID);
         $data[]=[
             'id'=>(int)$post->ID,
@@ -2342,8 +2669,17 @@ function kashida_colors_showcase_api_list_groups(){
 /** Return one page of public colors from a published, enabled color group. */
 function kashida_colors_showcase_api_get_group_colors($request){
     $group_id=absint($request['group_id']);
+    $requested_language = sanitize_key((string) $request->get_param('lang'));
     if(!kashida_colors_showcase_api_group_is_available($group_id)){
         return new WP_Error('kashida_colors_group_unavailable',__('Color group not found.','kashida-color-library'),['status'=>404]);
+    }
+    if ($requested_language !== '') {
+        $group_language = function_exists('kashida_colors_showcase_get_group_language_code')
+            ? sanitize_key((string) kashida_colors_showcase_get_group_language_code($group_id))
+            : sanitize_key((string) get_post_meta($group_id, '_kcs_group_language', true));
+        if ($group_language !== $requested_language) {
+            return new WP_Error('kashida_colors_group_language_mismatch',__('Color group is not available in the current language.','kashida-color-library'),['status'=>404]);
+        }
     }
     $page=max(1,absint($request->get_param('page')));
     $per_page=min(200,max(1,absint($request->get_param('per_page'))));
@@ -2381,6 +2717,9 @@ function kashida_colors_showcase_register_catalog_api(){
         'methods'=>WP_REST_Server::READABLE,
         'callback'=>'kashida_colors_showcase_api_list_groups',
         'permission_callback'=>'__return_true',
+        'args'=>[
+            'lang'=>['sanitize_callback'=>'sanitize_key','validate_callback'=>function($value){return is_scalar($value)&&strlen((string)$value)<=32;}],
+        ],
     ]);
     register_rest_route('kashida-colors/v1','/groups/(?P<group_id>\\d+)/colors',[
         'methods'=>WP_REST_Server::READABLE,
@@ -2391,6 +2730,7 @@ function kashida_colors_showcase_register_catalog_api(){
             'page'=>['default'=>1,'sanitize_callback'=>'absint','validate_callback'=>function($value){return is_numeric($value)&&absint($value)>0;}],
             'per_page'=>['default'=>100,'sanitize_callback'=>'absint','validate_callback'=>function($value){return is_numeric($value)&&absint($value)>0&&absint($value)<=200;}],
             'search'=>['sanitize_callback'=>'sanitize_text_field','validate_callback'=>function($value){return is_scalar($value)&&strlen((string)$value)<=200;}],
+            'lang'=>['sanitize_callback'=>'sanitize_key','validate_callback'=>function($value){return is_scalar($value)&&strlen((string)$value)<=32;}],
         ],
     ]);
 }
